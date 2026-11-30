@@ -8,6 +8,8 @@ A passion project made by your friendly neighborhood film enthusiast. The recomm
 
 **Live:** [film-jousting.vercel.app](https://film-jousting.vercel.app) · **Case study:** [maggiemshen.com/projects/film-jousting](https://maggiemshen.com/projects/film-jousting)
 
+I wrote the first working version by hand, including the Express server, the TMDB and Letterboxd integration, and the React front end (the initial commit, Aug 28, 2026). From Aug 29 on I used Claude Code for polish, mobile fixes and new features.
+
 ![The search page: jousting knights over a vine border, the filters, a Letterboxd search box, and the Discover and Joust buttons](docs/screenshots/search-page.webp)
 
 | Discover | Letterboxd lists | The joust |
