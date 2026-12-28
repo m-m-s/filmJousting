@@ -13,7 +13,7 @@ export const scoreMovies = (movies: (Movie & { listMatches?: number })[], filter
 
         const listMatches = movie.listMatches ?? 1;
         if (listMatches > 1) {
-            score *= 1 + 0.5 * (listMatches - 1);
+            score *= 1 + 0.52 * (listMatches - 1);
         }
 
         return { ...movie, score };
