@@ -143,7 +143,7 @@ const resultPool = useMemo(() => {
 }, [movies, excludePopular, discoverParameters]);
 
 const sortedMovies = sortMovies(resultPool, sortKey, sortDirection);
-const pageSize = 20;
+const pageSize = 24;
 const visibleMovies= sortedMovies.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 const totalPages = Math.ceil(sortedMovies.length / pageSize);
 const maxPageButtons = 5;
