@@ -220,7 +220,7 @@ const pageNumbers = Array.from({ length: pageWindowEnd - pageWindowStart + 1 }, 
     <Button variant="primary" onClick={handleDiscover} disabled= {discoverParameters.genres.length === 0} disabledReason="DISCOVER_MISSING_GENRES" className='discover-border'>
       <span className='relative'>
         Discover
-        {hasListUrl && <span className='absolute top-full -mt-1 left-1/2 -translate-x-1/2 text-[11px] normal-case whitespace-nowrap'>within Letterboxd {listUrls.filter(url => url.trim()).length > 1 ? 'lists' : 'list'}</span>}
+        {hasListUrl && <span className='absolute top-full -mt-1 left-1/2 -translate-x-1/2 text-[13px] normal-case whitespace-nowrap'>within Letterboxd {listUrls.filter(url => url.trim()).length > 1 ? 'lists' : 'list'}</span>}
       </span>
     </Button>
     <Button variant='primary' onClick={() => setActiveModal('joust')} disabled={resultPool.length <= 0} disabledReason="JOUST_NO_MOVIES" className='joust-border'>
