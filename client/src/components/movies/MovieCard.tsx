@@ -3,6 +3,8 @@ import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button';
 import { formatDate, formatMins } from '@/lib/utils';
 import sword from '@/assets/sword.svg';
+import letterboxdIcon from '@/assets/letterboxd.svg';
+import imdbIcon from '@/assets/imdb.svg';
 import { API_URL } from '@/config';
 
 type MovieCardProps = {
@@ -19,14 +21,22 @@ type MovieCardProps = {
 
 type MovieFactsProps = {
     id: number;
+    title: string;
     rating: number;
     voteCount?: number;
     releaseDate: number | string;
+    children?: React.ReactNode;
 };
 
-type FetchedDetails = { runtime: number | null; directors: string[] };
+type FetchedDetails = { runtime: number | null; directors: string[]; imdbId: string | null };
 
-const MovieFacts = ({ id, rating, voteCount, releaseDate }: MovieFactsProps) => {
+const ExternalLink = ({ href, icon, label }: { href: string; icon: string; label: string }) => (
+    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="p-1 hover:opacity-70">
+        <img src={icon} alt="" className="h-4 w-auto" />
+    </a>
+);
+
+const MovieFacts = ({ id, title, rating, voteCount, releaseDate, children }: MovieFactsProps) => {
     const [details, setDetails] = useState<FetchedDetails | 'unavailable' | null>(null);
 
     useEffect(() => {
@@ -37,7 +47,7 @@ const MovieFacts = ({ id, rating, voteCount, releaseDate }: MovieFactsProps) => 
                 if (!res.ok) throw new Error(`movie/${id} responded ${res.status}`);
                 return res.json();
             })
-            .then(data => setDetails({ runtime: data.runtime, directors: data.directors }))
+            .then(data => setDetails({ runtime: data.runtime, directors: data.directors, imdbId: data.imdb_id || null }))
             .catch((error) => {
                 if (error instanceof DOMException && error.name === 'AbortError') return;
                 console.error(`[MOVIE_DETAILS_FAILED]`, error);
@@ -51,8 +61,10 @@ const MovieFacts = ({ id, rating, voteCount, releaseDate }: MovieFactsProps) => 
         details === null ? 'Loading...' : details === 'unavailable' ? 'Unavailable' : render(details);
 
     const directorCount = details && details !== 'unavailable' ? details.directors.length : 1;
+    const imdbId = details && details !== 'unavailable' ? details.imdbId : null;
 
     return (
+        <>
         <div className="w-full flex flex-col items-start px-2">
             {directorCount > 0 && (
             <h2><span className="font-bold pr-1">{directorCount > 1 ? 'Directors' : 'Director'}</span> {fetchedText(d => d.directors.join(', '))}</h2>
@@ -61,6 +73,13 @@ const MovieFacts = ({ id, rating, voteCount, releaseDate }: MovieFactsProps) => 
             <h2><span className="font-bold pr-1">Length</span> {fetchedText(d => d.runtime ? formatMins(d.runtime) : 'Unknown')}</h2>
             <h2><span className="font-bold pr-1">Released</span> {releaseDate === '' ? 'Coming Soon...' : formatDate(String(releaseDate))}</h2>
         </div>
+        {children}
+        <div className="flex items-center justify-center gap-1 py-2">
+            {/* Letterboxd redirects /tmdb/<id>/ to the film's own page. */}
+            <ExternalLink href={`https://letterboxd.com/tmdb/${id}/`} icon={letterboxdIcon} label={`${title} on Letterboxd`} />
+            {imdbId && <ExternalLink href={`https://www.imdb.com/title/${imdbId}/`} icon={imdbIcon} label={`${title} on IMDb`} />}
+        </div>
+        </>
     );
 };
 
@@ -114,8 +133,16 @@ export const MovieCard = ({id, poster, title, overview, rating, voteCount, relea
                         <img src={sword} alt="" className="flex-1 min-w-0 w-full h-auto max-w-24" />
                     </div>
                     <h1 className="text-xl font-bold">{title}</h1>
-                    <MovieFacts key={id} id={id} rating={rating} voteCount={voteCount} releaseDate={releaseDate} />
-                    <p className="drop-cap px-2">{overview}</p>
+                    <MovieFacts
+                        key={id}
+                        id={id}
+                        title={title}
+                        rating={rating}
+                        voteCount={voteCount}
+                        releaseDate={releaseDate}
+                    >
+                        <p className="drop-cap px-2">{overview}</p>
+                    </MovieFacts>
                 </div>
                 </Modal>
         </div>
