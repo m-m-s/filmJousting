@@ -95,7 +95,7 @@ export const MovieCard = ({id, poster, title, overview, rating, voteCount, relea
 
     return(
         <div className='flex flex-col items-center'>
-            <div className={`w-full aspect-2/3 ${frame === 'thin' ? 'border border-black' : `${frame === 'pinned' ? 'border-4' : 'border-2'} border-black p-1`}`}>
+            <div className={`w-full aspect-2/3 ${frame === 'thin' ? 'border border-black' : `border-2 border-black p-1 ${frame === 'pinned' ? 'outline-4 outline-black' : ''}`}`}>
                 <button
                     onClick={onClick ?? (() => setCardState(true))}
                     aria-label={pinned ? `${title}, pinned` : undefined}
