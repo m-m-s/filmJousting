@@ -29,8 +29,8 @@ function App() {
   const [sortDirection, setSortDirection] = useState<SortDirection>('descending');
   const [sortOverlay, setSortOverlay] = useState<boolean>(false);
   const [compactView, setCompactView] = useState<boolean>(false);
-  const [pinnedMovies, setPinnedMovies] = useState<ScoredMovie[] | null>(null);
-  const [pinnedLabel, setPinnedLabel] = useState<string>('');
+  const [scoringSnapshot, setScoringSnapshot] = useState<ScoredMovie[] | null>(null);
+  const [snapshotLabel, setSnapshotLabel] = useState<string>('');
   const [currentPage, setCurrentPage] = useState<number>(1);
 
   const filters = useFilters();
@@ -99,7 +99,7 @@ const startOver = () => {
   setListUrls(['']);
   setCurrentPage(1);
   setSortOverlay(false);
-  setPinnedMovies(null);
+  setScoringSnapshot(null);
   lastDiscoverRef.current = null;
   discoverPageRef.current = 1;
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -252,12 +252,12 @@ const pageNumbers = Array.from({ length: pageWindowEnd - pageWindowStart + 1 }, 
         )}
         {import.meta.env.DEV && compactView && (
         <Button variant="sort" onClick={() => {
-          setPinnedMovies(sortedMovies);
-          setPinnedLabel(`${sortOptions.find(o => o.key === sortKey)?.label ?? sortKey} ${sortDirection === 'descending' ? '↓' : '↑'}${excludePopular ? ' · no-pop' : ''}`);
-        }}>Pin</Button>
+          setScoringSnapshot(sortedMovies);
+          setSnapshotLabel(`${sortOptions.find(o => o.key === sortKey)?.label ?? sortKey} ${sortDirection === 'descending' ? '↓' : '↑'}${excludePopular ? ' · no-pop' : ''}`);
+        }}>Snapshot</Button>
         )}
-        {import.meta.env.DEV && compactView && pinnedMovies && (
-        <Button variant="sort" onClick={() => setPinnedMovies(null)}>Unpin</Button>
+        {import.meta.env.DEV && compactView && scoringSnapshot && (
+        <Button variant="sort" onClick={() => setScoringSnapshot(null)}>Clear snapshot</Button>
         )}
         {source === 'discover' && <span className="ml-auto self-end p-2 text-sm font-semibold text-right">Press Discover again for more obscure films!</span>}
         </div>
@@ -278,11 +278,11 @@ const pageNumbers = Array.from({ length: pageWindowEnd - pageWindowStart + 1 }, 
 
         {/* Dev only view for scoring testing */}
         {import.meta.env.DEV && compactView ? (
-          pinnedMovies ? (
+          scoringSnapshot ? (
           <div className="flex gap-4 items-start">
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-bold mb-1">Pinned — {pinnedLabel}</p>
-              <CompactMovieList movies={pinnedMovies} selectedGenres={discoverParameters.genres} />
+              <p className="text-sm font-bold mb-1">Snapshot — {snapshotLabel}</p>
+              <CompactMovieList movies={scoringSnapshot} selectedGenres={discoverParameters.genres} />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold mb-1">Current — {sortOptions.find(o => o.key === sortKey)?.label ?? sortKey} {sortDirection === 'descending' ? '↓' : '↑'}{excludePopular ? ' · no-pop' : ''}</p>
