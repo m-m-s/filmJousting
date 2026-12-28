@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button';
+import { PinIcon } from '@/components/ui/PinIcon';
 import { formatDate, formatMins } from '@/lib/utils';
 import sword from '@/assets/sword.svg';
 import letterboxdIcon from '@/assets/letterboxd.svg';
@@ -16,7 +17,9 @@ type MovieCardProps = {
     voteCount?: number;
     releaseDate: number | string;
     onClick?: () => void;
-    frame?: 'inset' | 'thin';
+    frame?: 'inset' | 'pinned' | 'thin';
+    pinned?: boolean;
+    onTogglePin?: () => void;
 };
 
 type MovieFactsProps = {
@@ -25,6 +28,7 @@ type MovieFactsProps = {
     rating: number;
     voteCount?: number;
     releaseDate: number | string;
+    actions?: React.ReactNode;
     children?: React.ReactNode;
 };
 
@@ -36,7 +40,7 @@ const ExternalLink = ({ href, icon, label }: { href: string; icon: string; label
     </a>
 );
 
-const MovieFacts = ({ id, title, rating, voteCount, releaseDate, children }: MovieFactsProps) => {
+const MovieFacts = ({ id, title, rating, voteCount, releaseDate, actions, children }: MovieFactsProps) => {
     const [details, setDetails] = useState<FetchedDetails | 'unavailable' | null>(null);
 
     useEffect(() => {
@@ -65,13 +69,16 @@ const MovieFacts = ({ id, title, rating, voteCount, releaseDate, children }: Mov
 
     return (
         <>
-        <div className="w-full flex flex-col items-start px-2">
+        <div className="w-full flex items-stretch gap-1.5 sm:gap-3 pl-2 sm:px-2">
+        <div className="flex-1 flex flex-col items-start min-w-0">
             {directorCount > 0 && (
             <h2><span className="font-bold pr-1">{directorCount > 1 ? 'Directors' : 'Director'}</span> {fetchedText(d => d.directors.join(', '))}</h2>
             )}
             <h2><span className="font-bold pr-1">Rating</span> {rating === 0 ? 'N/A' : rating.toFixed(1)} {voteCount !== undefined && <sub>with {voteCount.toLocaleString('en-US')} votes</sub>}</h2>
             <h2><span className="font-bold pr-1">Length</span> {fetchedText(d => d.runtime ? formatMins(d.runtime) : 'Unknown')}</h2>
             <h2><span className="font-bold pr-1">Released</span> {releaseDate === '' ? 'Coming Soon...' : formatDate(String(releaseDate))}</h2>
+        </div>
+        {actions && <div className="shrink-0 flex">{actions}</div>}
         </div>
         {children}
         <div className="flex items-center justify-center gap-1 py-2">
@@ -83,14 +90,15 @@ const MovieFacts = ({ id, title, rating, voteCount, releaseDate, children }: Mov
     );
 };
 
-export const MovieCard = ({id, poster, title, overview, rating, voteCount, releaseDate, onClick, frame = 'inset'}: MovieCardProps) => {
+export const MovieCard = ({id, poster, title, overview, rating, voteCount, releaseDate, onClick, frame = 'inset', pinned = false, onTogglePin}: MovieCardProps) => {
     const [cardState, setCardState] = useState<boolean>(false);
 
     return(
         <div className='flex flex-col items-center'>
-            <div className={`w-full aspect-2/3 ${frame === 'inset' ? 'border-2 border-black p-1' : 'border border-black'}`}>
+            <div className={`w-full aspect-2/3 ${frame === 'thin' ? 'border border-black' : `${frame === 'pinned' ? 'border-4' : 'border-2'} border-black p-1`}`}>
                 <button
                     onClick={onClick ?? (() => setCardState(true))}
+                    aria-label={pinned ? `${title}, pinned` : undefined}
                     className="block w-full h-full p-0 border-0 bg-transparent cursor-pointer"
                 >
                     {poster ? (
@@ -140,6 +148,12 @@ export const MovieCard = ({id, poster, title, overview, rating, voteCount, relea
                         rating={rating}
                         voteCount={voteCount}
                         releaseDate={releaseDate}
+                        actions={onTogglePin && (
+                            <Button variant="sort" onClick={onTogglePin} aria-pressed={pinned} className="flex flex-col items-center justify-center gap-1 w-14 px-1 text-sm sm:w-20 sm:text-base">
+                                <PinIcon filled={pinned} className="w-6 h-6" />
+                                {pinned ? 'Pinned' : 'Pin'}
+                            </Button>
+                        )}
                     >
                         <p className="drop-cap px-2">{overview}</p>
                     </MovieFacts>

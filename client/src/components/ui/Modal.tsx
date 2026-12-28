@@ -27,7 +27,7 @@ type ModalProps = {
     isOpen: boolean;
     onClose: () => void;
     children: React.ReactNode;
-    align?: 'center' | 'top';
+    align?: 'center' | 'top' | 'right';
     maxHeightClass?: string;
     topOffsetClass?: string;
     confirmCloseMessage?: string;
@@ -181,7 +181,21 @@ export const Modal = ({ isOpen, onClose, children, align = 'top', maxHeightClass
     if (!isOpen) return null;
 
     const effectiveTopOffsetClass = keyboardOpen ? 'mt-2' : topOffsetClass;
-    const heightOverrideStyle = keyboardOpen && visibleHeight ? { maxHeight: `${visibleHeight * 0.85}px` } : undefined;
+    const heightOverrideStyle = keyboardOpen && visibleHeight && align !== 'right' ? { maxHeight: `${visibleHeight * 0.85}px` } : undefined;
+
+    const overlayLayout = {
+        top: 'items-start justify-center',
+        center: 'items-center justify-center',
+        right: 'items-stretch justify-end',
+    }[align];
+    const frameClass = {
+        top: effectiveTopOffsetClass,
+        center: 'mt-4',
+        right: 'drawer-in',
+    }[align];
+    const panelSize = align === 'right'
+        ? 'h-full w-[85vw] sm:w-96 px-7 py-8'
+        : `w-[88vw] px-7 py-7 md:px-12 md:py-10 ${maxHeightClass} lg:max-w-[50vw] ${wide ? "md:w-[55vw]" : "md:w-auto md:max-w-[55vw]"}`;
 
     return(
         <div
@@ -190,17 +204,16 @@ export const Modal = ({ isOpen, onClose, children, align = 'top', maxHeightClass
             aria-modal="true"
             aria-label={label}
             tabIndex={-1}
-            className={`fixed inset-0 z-50 flex ${align === 'top' ? 'items-start' : 'items-center'} justify-center bg-black/90`}
+            className={`fixed inset-0 z-50 flex ${overlayLayout} bg-black/90`}
             style={keyboardOpen ? { top: viewportOffsetTop } : undefined}
             onClick={requestClose}>
-            <div className={`relative ${align === 'top' ? effectiveTopOffsetClass : 'mt-4'}`}>
+            <div className={`relative ${frameClass}`}>
                 <button
-                    className={`bg-transparent text-[#FCF8F9] absolute right-0 -top-7.5 w-5 h-10 flex items-center justify-center text-2xl`}
+                    className={`bg-transparent text-[#FCF8F9] absolute ${align === 'right' ? '-left-6 top-3' : 'right-0 -top-7.5'} w-5 h-10 flex items-center justify-center text-2xl`}
                     aria-label="Close"
                     onClick={requestClose}>x</button>
                 <div className={`
-                    bg-[url('/paper.webp')] border
-                    w-[88vw] bg-white px-7 py-7 md:px-12 md:py-10 ${maxHeightClass} overflow-y-auto overflow-x-hidden scrollbar-gutter-both lg:max-w-[50vw] ${wide ? "md:w-[55vw]" : "md:w-auto md:max-w-[55vw]"}`}
+                    bg-[url('/paper.webp')] border bg-white overflow-y-auto overflow-x-hidden scrollbar-gutter-both ${panelSize}`}
                 style={heightOverrideStyle}
                 onClick={(e) => e.stopPropagation()}>
                     {children}

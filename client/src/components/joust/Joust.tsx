@@ -1,12 +1,13 @@
 import { useState, useEffect, useCallback } from 'react'
 import { JoustSetup } from './JoustSetup';
-import { roundsFor } from '@/lib/joust';
+import { roundsFor, byesFor } from '@/lib/joust';
 import { JoustMatchup } from './JoustMatchup';
 import { JoustWinner } from './JoustWinner';
 import type { ScoredMovie } from '@/types';
 
 type JoustSnapshot = {
     bracketedMovies: [ScoredMovie, ScoredMovie][] | null | undefined;
+    byes: ScoredMovie[];
     winners: ScoredMovie[];
     currentRound: number;
     rounds: number;
@@ -24,12 +25,14 @@ const bracketing = (movies: ScoredMovie[]) => {
 
 type JoustProps = {
     movies: ScoredMovie[];
+    pinned?: boolean;
     onInProgressChange?: (inProgress: boolean) => void;
     onUndoChange?: (undo: (() => void) | null) => void;
 };
 
-export const Joust = ({ movies, onInProgressChange, onUndoChange }: JoustProps) => {
+export const Joust = ({ movies, pinned = false, onInProgressChange, onUndoChange }: JoustProps) => {
     const [bracketedMovies, setBracketedMovies] = useState<[ScoredMovie, ScoredMovie][]|null>();
+    const [byes, setByes] = useState<ScoredMovie[]>([]);
     const [rounds, setRounds] = useState<number>(0);
     const [currentRound, setCurrentRound] = useState<number>(0);
     const [winners, setWinners] = useState<ScoredMovie[]>([]);
@@ -45,22 +48,25 @@ export const Joust = ({ movies, onInProgressChange, onUndoChange }: JoustProps) 
             const img = new Image();
             img.src = `https://image.tmdb.org/t/p/w185${movie.poster_path}`;
         }
+        const byeCount = byesFor(contenders.length);
         setHistory([]);
         setRounds(roundsFor(contenders.length));
         setBracketSize(contenders.length);
         setCurrentRound(1);
-        setBracketedMovies(bracketing(contenders));
+        setByes(contenders.slice(0, byeCount));
+        setBracketedMovies(bracketing(contenders.slice(byeCount)));
     };
 
     const joust = (winner:ScoredMovie) => {
-        setHistory(prev => [...prev, { bracketedMovies, winners, currentRound, rounds, finalWinner }]);
+        setHistory(prev => [...prev, { bracketedMovies, byes, winners, currentRound, rounds, finalWinner }]);
         if (currentRound === rounds) {
             setFinalWinner(winner);
             setRounds(0);
             setWinners([]);
             setCurrentRound(0);
         } else if (bracketedMovies && winners.length === bracketedMovies.length - 1) {
-            const updatedWinners = [...winners, winner];
+            const updatedWinners = [...byes, ...winners, winner];
+            setByes([]);
             setWinners([]);
             setCurrentRound(prev => prev + 1);
             setBracketedMovies(bracketing(updatedWinners));
@@ -73,6 +79,7 @@ export const Joust = ({ movies, onInProgressChange, onUndoChange }: JoustProps) 
             if (prev.length === 0) return prev;
             const last = prev[prev.length - 1];
             setBracketedMovies(last.bracketedMovies);
+            setByes(last.byes);
             setWinners(last.winners);
             setCurrentRound(last.currentRound);
             setRounds(last.rounds);
@@ -93,7 +100,7 @@ export const Joust = ({ movies, onInProgressChange, onUndoChange }: JoustProps) 
     return (
         <div className='flex flex-col items-center'>
             {currentRound === 0 && !finalWinner && (
-                <JoustSetup movies={movies} onStart={startJoust} />
+                <JoustSetup movies={movies} pinned={pinned} onStart={startJoust} />
             )}
             {currentRound > 0 && matchUp && (
                 <JoustMatchup

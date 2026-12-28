@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal'
 import { CompactMovieList } from '@/components/movies/CompactMovieList';
 import { ResultsGrid } from '@/components/movies/ResultsGrid';
+import { PinnedPanel } from '@/components/movies/PinnedPanel';
 import { sortMovies, dropMostPopular, applyFilters } from '@/lib/filters';
 import { scoreMovies } from '@/lib/scoring';
 import { Joust } from '@/components/joust/Joust';
@@ -15,6 +16,7 @@ import { Welcome } from '@/components/Welcome';
 import { MovieFetching } from '@/hooks/MovieFetching';
 import { useFilters } from '@/hooks/useFilters';
 import { useErrorModal } from '@/hooks/useErrorModal';
+import { usePinnedMovies } from '@/hooks/usePinnedMovies';
 import joustKnight from '@/assets/joustKnight.svg';
 import discoverBorder from '@/assets/discoverBorder.svg';
 import joustBorder from '@/assets/joustBorder.svg';
@@ -38,6 +40,7 @@ function App() {
 
   const {movies, isLoading, discover, listScraping, source, clearMovies} = MovieFetching({listUrls, discoverParameters});
   const { showError } = useErrorModal();
+  const { pinnedMovies, isPinned, togglePin, clearPins } = usePinnedMovies();
 
   const updateListUrl = (index: number, value: string) =>
     setListUrls(prev => prev.map((url, i) => (i === index ? value : url)));
@@ -227,8 +230,10 @@ const pageNumbers = Array.from({ length: pageWindowEnd - pageWindowStart + 1 }, 
       JOUST!
     </Button>
     </div>
+    {/* Before the joust modal, so a joust opened from the panel stacks on top of it. */}
+    <PinnedPanel pinnedMovies={pinnedMovies} onTogglePin={togglePin} onClear={clearPins} onJoust={() => setActiveModal('pinnedJoust')} />
     <Modal
-      isOpen={activeModal === 'joust'}
+      isOpen={activeModal === 'joust' || activeModal === 'pinnedJoust'}
       onClose={() => { setActiveModal(null); setJoustInProgress(false); }}
       align="center"
       maxHeightClass="max-h-[92dvh]"
@@ -237,7 +242,10 @@ const pageNumbers = Array.from({ length: pageWindowEnd - pageWindowStart + 1 }, 
       below={joustUndo && (
         <Button variant='search' onClick={joustUndo} className='bg-[#F6F3EF] text-sm leading-none whitespace-nowrap'><span className='font-bold text-base'>←</span> Change your mind?</Button>
       )}>
-      <Joust movies={resultPool} onInProgressChange={setJoustInProgress} onUndoChange={(undo) => setJoustUndo(() => undo)}/>
+      <Joust
+        movies={activeModal === 'pinnedJoust' ? pinnedMovies : resultPool}
+        pinned={activeModal === 'pinnedJoust'}
+        onInProgressChange={setJoustInProgress} onUndoChange={(undo) => setJoustUndo(() => undo)}/>
     </Modal>
 
     {!loadingDismissed && <LoadingModal isLoading={isLoading} onDismiss={() => setLoadingDismissed(true)} />}
@@ -300,7 +308,7 @@ const pageNumbers = Array.from({ length: pageWindowEnd - pageWindowStart + 1 }, 
           <p className="text-sm">Your filters ruled out every last one. Try lifting a veto, or widening the rating, runtime or year range.</p>
         </div>
         ) : (
-        <ResultsGrid key={`${currentPage}-${movies.length}-${movies[0]?.id ?? 0}`} movies={visibleMovies} />
+        <ResultsGrid key={`${currentPage}-${movies.length}-${movies[0]?.id ?? 0}`} movies={visibleMovies} isPinned={isPinned} onTogglePin={togglePin} />
         )}
 
         <hr className="border-t-2 border-black mt-3" />

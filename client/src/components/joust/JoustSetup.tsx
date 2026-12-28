@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { sortMovies, median, dropMostPopular } from '@/lib/filters';
 import { Button } from '@/components/ui/Button';
+import { byesFor } from '@/lib/joust';
 import crossedSwords from '@/assets/crossedSwords.svg';
 import birdEmblem from '@/assets/emblem.svg';
 import type { SortKey, ScoredMovie } from '@/types';
@@ -38,18 +39,24 @@ const JoustToggle = ({ checked, onChange, children }: JoustToggleProps) => (
 
 type JoustSetupProps = {
     movies: ScoredMovie[];
+    pinned?: boolean;
     onStart: (contenders: ScoredMovie[]) => void;
 };
 
-export const JoustSetup = ({ movies, onStart }: JoustSetupProps) => {
-    const [bracketSize, setBracketSize] = useState<number>(8);
-    const [sortKey, setSortKey] = useState<SortKey>('score');
+// Pins come from different searches, so their scores don't compare and 'Recommended' can't seed them.
+const pinnedSortOptions = sortOptions.filter(({ key }) => key !== 'score');
+
+export const JoustSetup = ({ movies, pinned = false, onStart }: JoustSetupProps) => {
+    const [chosenBracketSize, setBracketSize] = useState<number>(8);
+    const [sortKey, setSortKey] = useState<SortKey>(pinned ? 'vote_average' : 'score');
     const [advFilterOpen, setAdvFilterOpen] = useState<boolean>(false);
     const [excludePopular, setExcludePopular] = useState<boolean>(false);
     const [hiddenGems, setHiddenGems] = useState<boolean>(false);
     const [randomize, setRandomize] = useState<boolean>(false);
 
     const sortDirection = 'descending';
+    const bracketSize = pinned ? movies.length : chosenBracketSize;
+    const byeCount = byesFor(movies.length);
 
     let eligibleMovies = movies;
 
@@ -84,6 +91,13 @@ export const JoustSetup = ({ movies, onStart }: JoustSetupProps) => {
     return (
         <div className='flex flex-col p-2'>
             <h2 className='text-center text-2xl font-bold mb-3'>Build Your Tournament</h2>
+            {pinned ? (
+            <p className='text-sm text-left mb-3 max-w-xs mx-auto'>
+                All {movies.length} of your pinned movies enter the lists!
+                {byeCount > 0 && ` The top ${byeCount === 1 ? 'seed skips' : `${byeCount} seeds skip`} the first round.`}
+            </p>
+            ) : (
+            <>
             <p className='text-sm text-left mb-3 max-w-xs mx-auto'>Pit your discovered movies in head-to-head matchups until one is crowned the movie to watch!</p>
             <div className='flex items-baseline gap-2 mb-2'>
                 <p className='font-bold underline-offset-6 underline'>Bracket Size</p>
@@ -99,15 +113,18 @@ export const JoustSetup = ({ movies, onStart }: JoustSetupProps) => {
             {notEnoughMovies && (
                 <p className='text-sm mb-3 max-w-xs mx-auto'>Not enough movies for this bracket size — try discovering more movies, or turning off some advanced filters.</p>
             )}
+            </>
+            )}
             <div className='my-2'>
-                <p className='mb-2 font-bold underline-offset-6 underline'>Sort by</p>
+                <p className='mb-2 font-bold underline-offset-6 underline'>{pinned ? 'Seed by' : 'Sort by'}</p>
                     <div className='flex flex-wrap justify-center'>
-                    {sortOptions.map(({ key, label }) => (
+                    {(pinned ? pinnedSortOptions : sortOptions).map(({ key, label }) => (
                     <Button key={key} variant='weight' onClick={() => setSortKey(key)} aria-pressed={sortKey === key} className={`hover:bg-black hover:text-white ${sortKey === key ? 'bg-black text-white' : ''}`}>{label}</Button>
                     ))}
                     </div>
             </div>
 
+            {!pinned && (
             <div className='my-2'>
                 <button onClick={() => setAdvFilterOpen(!advFilterOpen)} className='mb-2 font-bold underline-offset-6 underline'>
                     Advanced Filters {advFilterOpen ? '▲' : '▼'}
@@ -126,6 +143,7 @@ export const JoustSetup = ({ movies, onStart }: JoustSetupProps) => {
                 </div>
                 )}
             </div>
+            )}
 
             <img src={crossedSwords} alt="" className="h-8 w-auto mx-auto mt-3" />
             <div className='flex justify-center mt-1'>

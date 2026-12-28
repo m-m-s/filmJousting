@@ -19,6 +19,7 @@ export type ErrorCode =
     | 'NETWORK_UNREACHABLE'
       | 'JOUST_NO_MOVIES'
         | 'JOUST_NOT_ENOUGH_MOVIES'
+        | 'JOUST_NOT_ENOUGH_PINS'
           | 'NO_RESULTS'
           | 'CONTACT_MISSING_MESSAGE'
           | 'CONTACT_TOO_LONG'
@@ -47,6 +48,7 @@ const ERROR_MESSAGES: Record<ErrorCode, string> = {
   NETWORK_UNREACHABLE: "We couldn't connect. Check your internet connection and try again.",
   JOUST_NO_MOVIES: 'Discover some movies before starting a joust.',
   JOUST_NOT_ENOUGH_MOVIES: "You don't have enough movies for that bracket size. Discover more or choose a smaller bracket.",
+  JOUST_NOT_ENOUGH_PINS: 'Pin at least three movies to joust them.',
   NO_RESULTS: 'No movies found — try broadening your selection.',
   CONTACT_MISSING_MESSAGE: 'Write a message before sending.',
   CONTACT_TOO_LONG: 'That message is a little too long. Try trimming it down.',
@@ -55,7 +57,7 @@ const ERROR_MESSAGES: Record<ErrorCode, string> = {
   UNKNOWN: 'Something went wrong. Please try again.',
 };
 
-const NOTICE_CODES = new Set<ErrorCode>(['JOUST_NO_MOVIES', 'JOUST_NOT_ENOUGH_MOVIES', 'DISCOVER_MISSING_GENRES', 'SEARCH_MISSING_QUERY', 'LETTERBOXD_MISSING_PARAMS', 'CONTACT_MISSING_MESSAGE', 'NO_RESULTS']);
+const NOTICE_CODES = new Set<ErrorCode>(['JOUST_NO_MOVIES', 'JOUST_NOT_ENOUGH_MOVIES', 'JOUST_NOT_ENOUGH_PINS', 'DISCOVER_MISSING_GENRES', 'SEARCH_MISSING_QUERY', 'LETTERBOXD_MISSING_PARAMS', 'CONTACT_MISSING_MESSAGE', 'NO_RESULTS']);
 
 export function isNoticeCode(code: ErrorCode | string | undefined): boolean {
   return !!code && NOTICE_CODES.has(code as ErrorCode);

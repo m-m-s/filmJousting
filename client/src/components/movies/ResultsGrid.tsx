@@ -4,10 +4,12 @@ import type { ScoredMovie } from '@/types';
 
 type ResultsGridProps = {
     movies: ScoredMovie[];
+    isPinned: (id: number) => boolean;
+    onTogglePin: (movie: ScoredMovie) => void;
 };
 
 // Keyed by the result set in App, so a new set remounts with revealed false.
-export const ResultsGrid = ({ movies }: ResultsGridProps) => {
+export const ResultsGrid = ({ movies, isPinned, onTogglePin }: ResultsGridProps) => {
     const [revealed, setRevealed] = useState(false);
 
     useEffect(() => {
@@ -43,6 +45,9 @@ export const ResultsGrid = ({ movies }: ResultsGridProps) => {
                         rating={m.vote_average}
                         voteCount={m.vote_count}
                         releaseDate={m.release_date}
+                        frame={isPinned(m.id) ? 'pinned' : 'inset'}
+                        pinned={isPinned(m.id)}
+                        onTogglePin={() => onTogglePin(m)}
                     />
                 </div>
             ))}

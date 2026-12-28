@@ -1,5 +1,7 @@
 
-export const roundsFor = (bracketSize: number) => Math.log2(bracketSize);
+export const roundsFor = (contenders: number) => Math.ceil(Math.log2(contenders));
+
+export const byesFor = (contenders: number) => 2 ** roundsFor(contenders) - contenders;
 
 export const roundName = (round: number, totalRounds: number) => {
     if (round === totalRounds) return 'Final';

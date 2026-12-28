@@ -185,12 +185,20 @@ body{
 .cards-revealed .card-in { opacity: 1; animation: queueIn 300ms ease-out backwards; }
 .matchup-in { animation: riseIn 220ms ease-out backwards; }
 
+@keyframes drawerIn {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(0); }
+}
+
+.drawer-in { animation: drawerIn 260ms cubic-bezier(.2, .8, .3, 1); }
+
 @media (prefers-reduced-motion: reduce) {
   .champion-card,
   .champion-line,
   .champion-crown,
   .cards-revealed .card-in,
-  .matchup-in {
+  .matchup-in,
+  .drawer-in {
     animation: none;
   }
   .card-in {
