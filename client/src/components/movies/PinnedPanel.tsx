@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { PinIcon } from '@/components/ui/PinIcon';
+import { ConfirmOverlay } from '@/components/ui/ConfirmOverlay';
 import { MovieCard } from '@/components/movies/MovieCard';
 import type { ScoredMovie } from '@/types';
 
@@ -14,13 +15,14 @@ type PinnedPanelProps = {
 
 export const PinnedPanel = ({ pinnedMovies, onTogglePin, onClear, onJoust }: PinnedPanelProps) => {
     const [open, setOpen] = useState(false);
+    const [confirmingClear, setConfirmingClear] = useState(false);
 
     return (
         <>
             {pinnedMovies.length > 0 && (
             <button
                 type="button"
-                onClick={() => setOpen(true)}
+                onClick={() => { setConfirmingClear(false); setOpen(true); }}
                 aria-haspopup="dialog"
                 aria-label={`Pinned (${pinnedMovies.length})`}
                 className="group fixed right-0 top-1/2 -translate-y-1/2 z-40 flex flex-col items-center gap-2 bg-[url('/paper.webp')] border-2 border-r-0 border-black px-1 py-3 font-bold"
@@ -57,9 +59,17 @@ export const PinnedPanel = ({ pinnedMovies, onTogglePin, onClear, onJoust }: Pin
                     )}
                     <div className="flex flex-col items-center gap-1">
                         <Button variant="search" onClick={onJoust} disabled={pinnedMovies.length < 3} disabledReason="JOUST_NOT_ENOUGH_PINS" className="font-bold">Joust Movies</Button>
-                        {pinnedMovies.length > 0 && <Button variant="sort" onClick={onClear} className="text-sm p-1">Clear all</Button>}
+                        {pinnedMovies.length > 0 && <Button variant="sort" onClick={() => setConfirmingClear(true)} className="text-sm p-1">Clear all</Button>}
                     </div>
                 </div>
+                {confirmingClear && (
+                    <ConfirmOverlay
+                        message={`Unpin all ${pinnedMovies.length} movies?`}
+                        stayLabel="Keep them"
+                        confirmLabel="Clear all"
+                        onStay={() => setConfirmingClear(false)}
+                        onConfirm={() => { setConfirmingClear(false); onClear(); }} />
+                )}
             </Modal>
         </>
     );
